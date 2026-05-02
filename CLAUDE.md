@@ -22,10 +22,21 @@ npm run example:carousel           # gerar 5 slides de exemplo
 ## CLI disponível
 
 ```bash
+npx feedgenie init                 # wizard de onboarding — grava feedgenie.config.json
 npx feedgenie validate    --content <arquivo.json>
 npx feedgenie build-html  --content <arquivo.json> --out <saída.html ou dir/>
 npx feedgenie render      --content <arquivo.json> --out <dir/>
 ```
+
+## Configuração de marca (feedgenie.config.json)
+
+Arquivo opcional no diretório do projeto. Quando presente, seus valores são usados como **defaults** para tom, nicho, cores e hashtags em todos os posts gerados — evitando repetição a cada pedido.
+
+```bash
+npx feedgenie init        # criar / atualizar interativamente
+```
+
+Campos: `brandName`, `niche`, `tone`, `primaryColor`, `accentColor`, `fontFamily`, `defaultHashtags`, `audience`, `voiceNotes`, `instagramHandle`.
 
 ## Fluxo quando o usuário pede um post
 

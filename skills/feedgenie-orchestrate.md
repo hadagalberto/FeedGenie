@@ -12,13 +12,27 @@ Você é responsável por levar um pedido em linguagem natural até PNGs prontos
 - Diretório do projeto FeedGenie (com `package.json` e `examples/`) acessível. Se não estiver no diretório, peça ao usuário.
 - Node 20+ e Playwright Chromium instalados (`npm install && npx playwright install chromium`).
 
+## Carregar configuração de marca (sempre fazer primeiro)
+
+Verifique se `feedgenie.config.json` existe no diretório atual:
+
+```bash
+# Leia o arquivo se existir
+cat feedgenie.config.json 2>/dev/null || echo "{}"
+```
+
+Se existir, use seus valores como **defaults** para todas as decisões abaixo. Os valores do prompt do usuário **sempre** têm prioridade sobre o config.
+
+Se não existir e o usuário não especificou nicho/cores, sugira executar `npx feedgenie init` para configurar a marca uma vez. Continue mesmo sem config.
+
 ## Decisões iniciais (tire do prompt do usuário; pergunte SÓ se ambíguo)
 
 1. **Tipo:** post único (`type: "post"`) ou carrossel (`type: "carousel"`).
-2. **Tom:** `educativo | venda | storytelling | autoridade`. Default: `educativo`.
-3. **Nicho:** extrair do prompt (ex: "salgados", "gráficas").
-4. **Cores:** se o usuário não especificar, escolha um par hex coerente com o nicho (ex: alimentos → laranja/vinho; tech → roxo/amarelo).
-5. **Quantidade de slides** (carrossel): default 5; aceite 3–10.
+2. **Tom:** `educativo | venda | storytelling | autoridade`. Default: config `tone` ou `educativo`.
+3. **Nicho:** extrair do prompt; fallback: config `niche`.
+4. **Cores:** use do prompt; fallback: config `primaryColor`/`accentColor`; fallback final: par hex coerente com o nicho.
+5. **Hashtags:** mescle as do prompt com `defaultHashtags` do config (sem duplicatas).
+6. **Quantidade de slides** (carrossel): default 5; aceite 3–10.
 
 ## Pipeline
 

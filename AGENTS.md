@@ -14,6 +14,20 @@ npm install             # se node_modules não existir
 npx playwright install chromium   # se nunca foi feito nesta máquina
 ```
 
+## Configuração de marca (opcional, mas recomendada)
+
+Se `feedgenie.config.json` existir no diretório, leia-o antes de gerar qualquer conteúdo e use seus valores como defaults para `theme.tone`, `theme.niche`, `theme.primaryColor`, `theme.accentColor` e `hashtags`. Os valores explícitos do prompt do usuário sempre têm prioridade.
+
+```bash
+cat feedgenie.config.json 2>/dev/null || echo "sem config"
+```
+
+Para criar ou atualizar o config interativamente:
+
+```bash
+npx feedgenie init
+```
+
 ## Pipeline completo
 
 Ao receber um pedido de post ou carrossel, siga estas etapas **nesta ordem**:

@@ -7,6 +7,7 @@ export {
   ToneSchema,
   SlideKindSchema,
   ViewportSchema,
+  BrandConfigSchema,
   POST_VIEWPORT,
   CAROUSEL_VIEWPORT,
 } from "./schemas.js";
@@ -19,7 +20,9 @@ export type {
   Slide,
   SlideKind,
   Viewport,
+  BrandConfig,
 } from "./schemas.js";
+export { loadConfig } from "./loadConfig.js";
 export {
   buildPostHtml,
   buildCarouselHtml,

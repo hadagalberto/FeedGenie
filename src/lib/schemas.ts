@@ -71,3 +71,17 @@ export type Viewport = z.infer<typeof ViewportSchema>;
 
 export const POST_VIEWPORT: Viewport = { width: 1080, height: 1080 };
 export const CAROUSEL_VIEWPORT: Viewport = { width: 1080, height: 1350 };
+
+export const BrandConfigSchema = z.object({
+  brandName: z.string().min(1),
+  niche: z.string().min(1),
+  tone: ToneSchema,
+  primaryColor: hexColor,
+  accentColor: hexColor,
+  fontFamily: z.string().min(1).default("Inter, 'Segoe UI', system-ui, sans-serif"),
+  defaultHashtags: z.array(z.string().regex(/^#?[\wÀ-ſ]+$/)).max(30).default([]),
+  voiceNotes: z.string().default(""),
+  audience: z.string().default(""),
+  instagramHandle: z.string().default(""),
+});
+export type BrandConfig = z.infer<typeof BrandConfigSchema>;
