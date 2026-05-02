@@ -36,3 +36,5 @@ export {
   type PostExport,
   type CarouselExport,
 } from "./exportPost.js";
+export { resolveAssets, type ResolvedAssets } from "./resolveAssets.js";
+export type { BuildOptions, TemplateName } from "./buildHtml.js";
