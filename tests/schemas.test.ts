@@ -163,4 +163,14 @@ describe("BrandConfigSchema — campos V2", () => {
     const cfg = BrandConfigSchema.parse(base);
     expect(cfg.customCss).toBe("");
   });
+
+  it("backgroundImagePath é undefined por padrão", () => {
+    const cfg = BrandConfigSchema.parse(base);
+    expect(cfg.backgroundImagePath).toBeUndefined();
+  });
+
+  it("aceita backgroundImagePath opcional", () => {
+    const cfg = BrandConfigSchema.parse({ ...base, backgroundImagePath: "./bg.jpg" });
+    expect(cfg.backgroundImagePath).toBe("./bg.jpg");
+  });
 });
