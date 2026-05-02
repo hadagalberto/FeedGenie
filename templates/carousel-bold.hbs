@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1080px; height: 1350px;
+  background: {{theme.primaryColor}};
+  font-family: {{{theme.fontFamily}}};
+  display: flex;
+  flex-direction: column;
+  padding: 72px;
+  position: relative;
+  overflow: hidden;
+}
+.slide-counter {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: {{theme.accentColor}};
+  margin-bottom: 56px;
+}
+.slide-niche { }
+.slide-sep { margin: 0 8px; opacity: 0.5; }
+.slide-num { }
+.title {
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 40px;
+}
+.body {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: {{theme.accentColor}};
+  margin-bottom: 40px;
+  white-space: pre-line;
+}
+.arrow {
+  position: absolute;
+  bottom: 56px; right: 72px;
+  font-size: 32px;
+  color: {{theme.accentColor}};
+  opacity: 0.7;
+}
+.logo-block {
+  position: absolute;
+  top: 72px; right: 72px;
+}
+.logo {
+  height: 24px; width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+.footer {
+  position: absolute;
+  bottom: 40px; left: 72px; right: 160px;
+  font-size: 11px;
+  color: #ffffff;
+  opacity: 0.2;
+}
+{{{customCss}}}
+</style>
+</head>
+<body>
+{{> slide-counter}}
+<div class="title">{{title}}</div>
+<div class="body">{{body}}</div>
+{{> logo}}
+{{> footer}}
+{{#unless (eq index total)}}<div class="arrow">→</div>{{/unless}}
+</body>
+</html>

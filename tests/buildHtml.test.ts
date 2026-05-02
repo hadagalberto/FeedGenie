@@ -138,3 +138,42 @@ describe("BuildOptions — roteamento e injeção", () => {
     expect(html).toContain("outline: 8px solid red");
   });
 });
+
+describe("BuildOptions — novos templates (smoke)", () => {
+  it("template 'minimal' contém #ffffff no HTML", async () => {
+    const html = await buildPostHtml(post, { template: "minimal" });
+    expect(html.toLowerCase()).toContain("#ffffff");
+  });
+
+  it("template 'bold' contém font-weight 900", async () => {
+    const html = await buildPostHtml(post, { template: "bold" });
+    expect(html).toContain("900");
+  });
+
+  it("template 'gradient' contém linear-gradient", async () => {
+    const html = await buildPostHtml(post, { template: "gradient" });
+    expect(html).toContain("linear-gradient");
+  });
+
+  it("template 'editorial' contém linear-gradient (fallback sem bgDataUrl)", async () => {
+    const html = await buildPostHtml(post, { template: "editorial" });
+    expect(html).toContain("linear-gradient");
+  });
+
+  it("template 'editorial' com bgDataUrl contém url(", async () => {
+    const html = await buildPostHtml(post, {
+      template: "editorial",
+      bgDataUrl: "data:image/jpeg;base64,TEST",
+    });
+    expect(html).toContain("url(");
+    expect(html).toContain("TEST");
+  });
+
+  it("carousel minimal contém SLIDE no HTML", async () => {
+    const html = await buildCarouselSlideHtml(
+      { theme: post.theme, slide: { kind: "hook", title: "T", body: "B" }, index: 1, total: 3 },
+      { template: "minimal" },
+    );
+    expect(html).toContain("SLIDE");
+  });
+});

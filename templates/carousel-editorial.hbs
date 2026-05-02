@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1080px; height: 1350px;
+  font-family: {{{theme.fontFamily}}};
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.bg {
+  position: absolute;
+  inset: 0;
+  {{#if bgDataUrl}}
+  background: url("{{{bgDataUrl}}}") center/cover no-repeat;
+  filter: blur(8px);
+  transform: scale(1.05);
+  {{else}}
+  background: linear-gradient(135deg, {{theme.primaryColor}}, {{theme.accentColor}});
+  {{/if}}
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.62);
+}
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 72px;
+}
+.logo-block {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.logo {
+  height: 28px; width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}
+.slide-counter {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: {{theme.accentColor}};
+  margin-bottom: 48px;
+}
+.slide-niche { }
+.slide-sep { margin: 0 8px; opacity: 0.5; }
+.slide-num { }
+.title {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.body {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.82);
+  margin-bottom: 40px;
+  white-space: pre-line;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+}
+.arrow {
+  position: absolute;
+  bottom: 56px; right: 72px;
+  font-size: 32px;
+  color: {{theme.accentColor}};
+  opacity: 0.8;
+  z-index: 2;
+}
+{{{customCss}}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="overlay"></div>
+<div class="content">
+  {{> logo}}
+  {{> slide-counter}}
+  <div class="title">{{title}}</div>
+  <div class="body">{{body}}</div>
+  {{> footer}}
+</div>
+{{#unless (eq index total)}}<div class="arrow">→</div>{{/unless}}
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1080px; height: 1080px;
+  background: linear-gradient(135deg, {{theme.primaryColor}} 0%, {{theme.accentColor}} 100%);
+  font-family: {{{theme.fontFamily}}};
+  display: flex;
+  flex-direction: column;
+  padding: 80px 72px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.decor {
+  position: absolute;
+  bottom: -120px; right: -120px;
+  width: 520px; height: 520px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.logo-block { margin-bottom: 36px; }
+.logo {
+  height: 32px; width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.75;
+}
+.niche {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 32px;
+}
+.hook {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.body {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 36px;
+  white-space: pre-line;
+}
+.cta {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.25);
+}
+.footer {
+  position: absolute;
+  bottom: 40px; left: 72px; right: 72px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+}
+{{{customCss}}}
+</style>
+</head>
+<body>
+<div class="decor"></div>
+{{> logo}}
+<div class="niche">{{theme.niche}}</div>
+<div class="hook">{{hook}}</div>
+<div class="body">{{body}}</div>
+<div class="cta">{{cta}}</div>
+{{> footer}}
+</body>
+</html>
