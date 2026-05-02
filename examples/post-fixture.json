@@ -1,0 +1,15 @@
+{
+  "type": "post",
+  "theme": {
+    "primaryColor": "#0F172A",
+    "accentColor": "#F59E0B",
+    "fontFamily": "Inter, 'Segoe UI', system-ui, sans-serif",
+    "tone": "educativo",
+    "niche": "salgados"
+  },
+  "hook": "Você está perdendo dinheiro sem perceber",
+  "body": "Sem controle de estoque, ingredientes vencem, pedidos atrasam e seu lucro evapora antes do fim do mês.",
+  "cta": "Comece a controlar agora",
+  "caption": "Se você vende salgados e ainda anota estoque no caderno, leia isso. Em 3 minutos você descobre o que está corroendo seu lucro e como resolver hoje mesmo.",
+  "hashtags": ["#salgados", "#gestao", "#estoque", "#pequenosnegocios"]
+}

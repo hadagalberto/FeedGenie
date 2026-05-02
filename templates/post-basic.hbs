@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --primary: {{theme.primaryColor}};
+        --accent: {{theme.accentColor}};
+        --on-primary: #ffffff;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1080px; height: 1080px; }
+      body {
+        font-family: {{{theme.fontFamily}}};
+        background: var(--primary);
+        color: var(--on-primary);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 80px 72px;
+        position: relative;
+        overflow: hidden;
+      }
+      body::before {
+        content: "";
+        position: absolute;
+        top: -200px;
+        right: -200px;
+        width: 600px;
+        height: 600px;
+        background: var(--accent);
+        opacity: 0.18;
+        border-radius: 50%;
+        filter: blur(8px);
+      }
+      .badge {
+        display: inline-block;
+        padding: 10px 22px;
+        background: var(--accent);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        position: relative;
+        z-index: 1;
+      }
+      .hook {
+        font-size: 84px;
+        line-height: 1.04;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        position: relative;
+        z-index: 1;
+        max-width: 880px;
+      }
+      .body {
+        font-size: 34px;
+        line-height: 1.45;
+        font-weight: 400;
+        opacity: 0.92;
+        max-width: 880px;
+        position: relative;
+        z-index: 1;
+      }
+      .cta {
+        display: inline-block;
+        padding: 26px 48px;
+        background: var(--accent);
+        color: var(--primary);
+        font-size: 32px;
+        font-weight: 700;
+        border-radius: 18px;
+        align-self: flex-start;
+        position: relative;
+        z-index: 1;
+      }
+      .footer {
+        font-size: 20px;
+        opacity: 0.55;
+        position: relative;
+        z-index: 1;
+        text-transform: lowercase;
+        letter-spacing: 0.08em;
+      }
+      .stack { display: flex; flex-direction: column; gap: 36px; }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <span class="badge">{{theme.niche}}</span>
+      <h1 class="hook">{{hook}}</h1>
+      <p class="body">{{body}}</p>
+    </div>
+    <div class="stack">
+      <span class="cta">{{cta}}</span>
+      <span class="footer">feedgenie · {{theme.tone}}</span>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "name": "feedgenie",
+  "version": "0.1.0",
+  "description": "Pipeline de skills para gerar posts de Instagram (post + carrossel) a partir de prompts.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/lib/index.js",
+  "types": "./dist/lib/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/lib/index.js",
+      "types": "./dist/lib/index.d.ts"
+    }
+  },
+  "bin": {
+    "feedgenie": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "skills"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cli": "tsx src/cli.ts",
+    "example:post": "tsx src/cli.ts render --content examples/post-fixture.json --out output",
+    "example:carousel": "tsx src/cli.ts render --content examples/carousel-fixture.json --out output/carousel",
+    "setup": "node -e \"const os=require('os'),fs=require('fs'),path=require('path');const src=path.join(__dirname,'skills');const dst=path.join(os.homedir(),'.claude','skills','feedgenie');fs.mkdirSync(dst,{recursive:true});fs.readdirSync(src).filter(f=>f.endsWith('.md')).forEach(f=>{fs.copyFileSync(path.join(src,f),path.join(dst,f));console.log('  OK',f)});console.log('Skills instaladas em',dst);\""
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "handlebars": "^4.7.8",
+    "playwright": "^1.48.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.0"
+  }
+}

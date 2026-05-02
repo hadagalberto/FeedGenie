@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --primary: {{theme.primaryColor}};
+        --accent: {{theme.accentColor}};
+        --surface: #ffffff;
+        --on-primary: #ffffff;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1080px; height: 1350px; }
+      body {
+        font-family: {{{theme.fontFamily}}};
+        position: relative;
+        overflow: hidden;
+        padding: 96px 84px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      body.kind-hook,
+      body.kind-cta {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      body.kind-problem,
+      body.kind-explain,
+      body.kind-solution {
+        background: var(--surface);
+        color: var(--primary);
+      }
+      .marker {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      .marker .accent { color: var(--accent); }
+      .title {
+        font-size: 92px;
+        line-height: 1.02;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        max-width: 880px;
+      }
+      body.kind-problem .title,
+      body.kind-explain .title,
+      body.kind-solution .title { font-size: 76px; }
+      .body {
+        font-size: 36px;
+        line-height: 1.45;
+        font-weight: 400;
+        max-width: 880px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 14px 28px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        align-self: flex-start;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        opacity: 0.6;
+        letter-spacing: 0.08em;
+      }
+      .stack { display: flex; flex-direction: column; gap: 32px; }
+      body.kind-hook::after,
+      body.kind-cta::after {
+        content: "";
+        position: absolute;
+        bottom: -260px;
+        left: -260px;
+        width: 700px;
+        height: 700px;
+        background: var(--accent);
+        opacity: 0.16;
+        border-radius: 50%;
+        filter: blur(6px);
+      }
+      .arrow {
+        font-size: 64px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body class="kind-{{kind}}">
+    <div class="stack">
+      <div class="marker">
+        <span class="accent">{{theme.niche}}</span> · slide {{index}}/{{total}}
+      </div>
+      {{#if (eq kind "hook")}}
+        <span class="pill">comece aqui</span>
+      {{/if}}
+      {{#if (eq kind "cta")}}
+        <span class="pill">próximo passo</span>
+      {{/if}}
+      <h1 class="title">{{title}}</h1>
+      <p class="body">{{body}}</p>
+    </div>
+    <div class="footer">
+      <span>feedgenie</span>
+      {{#unless (eq kind "cta")}}
+        <span class="arrow">→</span>
+      {{/unless}}
+    </div>
+  </body>
+</html>

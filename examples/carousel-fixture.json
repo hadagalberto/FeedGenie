@@ -1,0 +1,39 @@
+{
+  "type": "carousel",
+  "theme": {
+    "primaryColor": "#1E1B4B",
+    "accentColor": "#FACC15",
+    "fontFamily": "Inter, 'Segoe UI', system-ui, sans-serif",
+    "tone": "autoridade",
+    "niche": "graficas"
+  },
+  "slides": [
+    {
+      "kind": "hook",
+      "title": "5 erros que custam caro em gráficas rápidas",
+      "body": "E como evitar todos eles antes do próximo fechamento de mês."
+    },
+    {
+      "kind": "problem",
+      "title": "Sem padronização de orçamentos",
+      "body": "Cada vendedor cota de um jeito, cliente pechincha sempre, margem desaparece."
+    },
+    {
+      "kind": "explain",
+      "title": "Estoque de insumos no improviso",
+      "body": "Papel, tinta e plotter parados ou faltando travam entregas e geram retrabalho."
+    },
+    {
+      "kind": "solution",
+      "title": "Centralize cotações e estoque",
+      "body": "Use um sistema único para precificar, comprar e acompanhar produção em uma tela só."
+    },
+    {
+      "kind": "cta",
+      "title": "Quer ver isso na sua gráfica?",
+      "body": "Mande um direct com a palavra GESTÃO e te mostro um caso real em 5 minutos."
+    }
+  ],
+  "caption": "Se sua gráfica rápida ainda depende de planilha + WhatsApp + memória, este carrossel é pra você. Salva e compartilha com seu sócio.",
+  "hashtags": ["#grafica", "#gestao", "#empreendedorismo"]
+}
