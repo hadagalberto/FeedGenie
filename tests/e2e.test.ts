@@ -62,3 +62,92 @@ describe("e2e: exportCarousel", () => {
     expect(jsonStat.size).toBeGreaterThan(100);
   });
 });
+
+describe("exportPost — templates V2", () => {
+  it("gradient: gera post.png não-zero", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "post-fixture.json"),
+      "utf8",
+    );
+    const content = PostContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "gradient-post");
+
+    const result = await exportPost(content, outDir, { template: "gradient" });
+
+    const stat1 = await stat(result.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("editorial: gera post.png sem bgDataUrl (fallback degradê)", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "post-fixture.json"),
+      "utf8",
+    );
+    const content = PostContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "editorial-post");
+
+    const result = await exportPost(content, outDir, { template: "editorial" });
+
+    const stat1 = await stat(result.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("minimal: gera post.png não-zero", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "post-fixture.json"),
+      "utf8",
+    );
+    const content = PostContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "minimal-post");
+
+    const result = await exportPost(content, outDir, { template: "minimal" });
+
+    const stat1 = await stat(result.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 30_000);
+
+  it("bold: gera post.png não-zero", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "post-fixture.json"),
+      "utf8",
+    );
+    const content = PostContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "bold-post");
+
+    const result = await exportPost(content, outDir, { template: "bold" });
+
+    const stat1 = await stat(result.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 30_000);
+});
+
+describe("exportCarousel — templates V2", () => {
+  it("minimal: gera slides não-zero", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "carousel-fixture.json"),
+      "utf8",
+    );
+    const content = CarouselContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "minimal-carousel");
+
+    const result = await exportCarousel(content, outDir, { template: "minimal" });
+
+    expect(result.slides).toHaveLength(5);
+    const stat1 = await stat(result.slides[0]!.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 60_000);
+
+  it("bold: gera slides não-zero", async () => {
+    const raw = await readFile(
+      resolve(process.cwd(), "examples", "carousel-fixture.json"),
+      "utf8",
+    );
+    const content = CarouselContentSchema.parse(JSON.parse(raw));
+    const outDir = resolve(TMP, "bold-carousel");
+
+    const result = await exportCarousel(content, outDir, { template: "bold" });
+
+    const stat1 = await stat(result.slides[0]!.png);
+    expect(stat1.size).toBeGreaterThan(0);
+  }, 60_000);
+});
