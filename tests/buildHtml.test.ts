@@ -4,6 +4,7 @@ import {
   buildCarouselHtml,
   buildCarouselSlideHtml,
 } from "../src/lib/buildHtml.js";
+import type { BuildOptions } from "../src/lib/buildHtml.js";
 import type {
   PostContent,
   CarouselContent,
@@ -114,5 +115,26 @@ describe("buildCarouselHtml", () => {
       expect(html).toContain(`slide ${i + 1}/5`);
       expect(html).toContain(`kind-${carousel.slides[i]!.kind}`);
     });
+  });
+});
+
+describe("BuildOptions — roteamento e injeção", () => {
+  it("injeta logoDataUrl no HTML", async () => {
+    const html = await buildPostHtml(post, {
+      logoDataUrl: "data:image/png;base64,TESTLOGO",
+    });
+    expect(html).toContain("TESTLOGO");
+  });
+
+  it("omite bloco de logo quando logoDataUrl ausente", async () => {
+    const html = await buildPostHtml(post);
+    expect(html).not.toContain("<img");
+  });
+
+  it("injeta customCss no HTML gerado pelo template basic", async () => {
+    const html = await buildPostHtml(post, {
+      customCss: "body { outline: 8px solid red; }",
+    });
+    expect(html).toContain("outline: 8px solid red");
   });
 });

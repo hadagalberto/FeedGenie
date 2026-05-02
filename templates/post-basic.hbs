@@ -85,9 +85,11 @@
         letter-spacing: 0.08em;
       }
       .stack { display: flex; flex-direction: column; gap: 36px; }
+      {{{customCss}}}
     </style>
   </head>
   <body>
+    {{> logo}}
     <div class="stack">
       <span class="badge">{{theme.niche}}</span>
       <h1 class="hook">{{hook}}</h1>

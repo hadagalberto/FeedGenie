@@ -1,26 +1,17 @@
 import Handlebars from "handlebars";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import type {
-  PostContent,
-  CarouselContent,
-  Slide,
-  Theme,
-} from "./schemas.js";
+import type { PostContent, CarouselContent, Slide, Theme } from "./schemas.js";
 
 Handlebars.registerHelper("eq", (a: unknown, b: unknown) => a === b);
 
 const here = dirname(fileURLToPath(import.meta.url));
-// dist/lib/buildHtml.js → ../../templates  (two up from dist/lib)
-// src/lib/buildHtml.ts (via tsx) → ../../templates (two up from src/lib)
 const TEMPLATES_DIR = resolve(here, "..", "..", "templates");
 
 const cache = new Map<string, HandlebarsTemplateDelegate>();
 
-async function loadTemplate(
-  name: string,
-): Promise<HandlebarsTemplateDelegate> {
+async function loadTemplate(name: string): Promise<HandlebarsTemplateDelegate> {
   const cached = cache.get(name);
   if (cached) return cached;
   const path = resolve(TEMPLATES_DIR, `${name}.hbs`);
@@ -30,6 +21,41 @@ async function loadTemplate(
   return compiled;
 }
 
+let partialsRegistered = false;
+async function ensurePartials(): Promise<void> {
+  if (partialsRegistered) return;
+  const dir = resolve(TEMPLATES_DIR, "_partials");
+  const files = await readdir(dir);
+  await Promise.all(
+    files
+      .filter((f) => f.endsWith(".hbs"))
+      .map(async (f) => {
+        const name = f.replace(".hbs", "");
+        const source = await readFile(resolve(dir, f), "utf8");
+        Handlebars.registerPartial(name, source);
+      }),
+  );
+  partialsRegistered = true;
+}
+
+export type TemplateName = "basic" | "minimal" | "bold" | "editorial" | "gradient";
+
+export interface BuildOptions {
+  template?: TemplateName;
+  logoDataUrl?: string;
+  bgDataUrl?: string;
+  customCss?: string;
+  instagramHandle?: string;
+}
+
+function postTemplateName(t: TemplateName): string {
+  return t === "basic" ? "post-basic" : `post-${t}`;
+}
+
+function carouselTemplateName(t: TemplateName): string {
+  return t === "basic" ? "carousel-slide" : `carousel-${t}`;
+}
+
 export interface CarouselSlideInput {
   theme: Theme;
   slide: Slide;
@@ -37,15 +63,27 @@ export interface CarouselSlideInput {
   total: number;
 }
 
-export async function buildPostHtml(content: PostContent): Promise<string> {
-  const tpl = await loadTemplate("post-basic");
-  return tpl(content);
+export async function buildPostHtml(
+  content: PostContent,
+  opts: BuildOptions = {},
+): Promise<string> {
+  await ensurePartials();
+  const tpl = await loadTemplate(postTemplateName(opts.template ?? "basic"));
+  return tpl({
+    ...content,
+    logoDataUrl: opts.logoDataUrl,
+    bgDataUrl: opts.bgDataUrl,
+    customCss: opts.customCss ?? "",
+    instagramHandle: opts.instagramHandle ?? "",
+  });
 }
 
 export async function buildCarouselSlideHtml(
   input: CarouselSlideInput,
+  opts: BuildOptions = {},
 ): Promise<string> {
-  const tpl = await loadTemplate("carousel-slide");
+  await ensurePartials();
+  const tpl = await loadTemplate(carouselTemplateName(opts.template ?? "basic"));
   return tpl({
     theme: input.theme,
     kind: input.slide.kind,
@@ -53,21 +91,24 @@ export async function buildCarouselSlideHtml(
     body: input.slide.body,
     index: input.index,
     total: input.total,
+    logoDataUrl: opts.logoDataUrl,
+    bgDataUrl: opts.bgDataUrl,
+    customCss: opts.customCss ?? "",
+    instagramHandle: opts.instagramHandle ?? "",
   });
 }
 
 export async function buildCarouselHtml(
   content: CarouselContent,
+  opts: BuildOptions = {},
 ): Promise<string[]> {
   const total = content.slides.length;
   return Promise.all(
     content.slides.map((slide, i) =>
-      buildCarouselSlideHtml({
-        theme: content.theme,
-        slide,
-        index: i + 1,
-        total,
-      }),
+      buildCarouselSlideHtml(
+        { theme: content.theme, slide, index: i + 1, total },
+        opts,
+      ),
     ),
   );
 }
