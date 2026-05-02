@@ -6,7 +6,7 @@ import {
   type PostContent,
   type CarouselContent,
 } from "./schemas.js";
-import { buildPostHtml, buildCarouselHtml } from "./buildHtml.js";
+import { buildPostHtml, buildCarouselHtml, type BuildOptions } from "./buildHtml.js";
 import { renderPng } from "./renderPng.js";
 
 export interface PostExport {
@@ -27,9 +27,10 @@ async function ensureDir(dir: string): Promise<void> {
 export async function exportPost(
   content: PostContent,
   outDir: string,
+  opts: BuildOptions = {},
 ): Promise<PostExport> {
   await ensureDir(outDir);
-  const html = await buildPostHtml(content);
+  const html = await buildPostHtml(content, opts);
   const png = await renderPng(html, POST_VIEWPORT);
 
   const pngPath = resolve(outDir, "post.png");
@@ -46,9 +47,10 @@ export async function exportPost(
 export async function exportCarousel(
   content: CarouselContent,
   outDir: string,
+  opts: BuildOptions = {},
 ): Promise<CarouselExport> {
   await ensureDir(outDir);
-  const htmls = await buildCarouselHtml(content);
+  const htmls = await buildCarouselHtml(content, opts);
   const slides: Array<{ png: string; html: string }> = [];
 
   for (let i = 0; i < htmls.length; i++) {

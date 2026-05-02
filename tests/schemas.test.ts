@@ -4,6 +4,7 @@ import {
   CarouselContentSchema,
   ContentSchema,
   ThemeSchema,
+  BrandConfigSchema,
 } from "../src/lib/schemas.js";
 
 const validTheme = {
@@ -124,5 +125,52 @@ describe("ContentSchema discriminated union", () => {
       hashtags: [],
     });
     expect(post.type).toBe("post");
+  });
+});
+
+describe("BrandConfigSchema — campos V2", () => {
+  const base = {
+    brandName: "Marca",
+    niche: "tech",
+    tone: "educativo" as const,
+    primaryColor: "#1E1B4B",
+    accentColor: "#FACC15",
+  };
+
+  it("aceita template válido", () => {
+    expect(() =>
+      BrandConfigSchema.parse({ ...base, template: "bold" }),
+    ).not.toThrow();
+  });
+
+  it("rejeita template desconhecido", () => {
+    expect(() =>
+      BrandConfigSchema.parse({ ...base, template: "futurista" }),
+    ).toThrow();
+  });
+
+  it("template default é 'basic'", () => {
+    const cfg = BrandConfigSchema.parse(base);
+    expect(cfg.template).toBe("basic");
+  });
+
+  it("aceita logoPath opcional", () => {
+    const cfg = BrandConfigSchema.parse({ ...base, logoPath: "./logo.png" });
+    expect(cfg.logoPath).toBe("./logo.png");
+  });
+
+  it("customCss default é string vazia", () => {
+    const cfg = BrandConfigSchema.parse(base);
+    expect(cfg.customCss).toBe("");
+  });
+
+  it("backgroundImagePath é undefined por padrão", () => {
+    const cfg = BrandConfigSchema.parse(base);
+    expect(cfg.backgroundImagePath).toBeUndefined();
+  });
+
+  it("aceita backgroundImagePath opcional", () => {
+    const cfg = BrandConfigSchema.parse({ ...base, backgroundImagePath: "./bg.jpg" });
+    expect(cfg.backgroundImagePath).toBe("./bg.jpg");
   });
 });

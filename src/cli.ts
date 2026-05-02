@@ -16,6 +16,9 @@ import {
 } from "./lib/buildHtml.js";
 import { renderPng, closeBrowser } from "./lib/renderPng.js";
 import { exportPost, exportCarousel } from "./lib/exportPost.js";
+import { resolveAssets } from "./lib/resolveAssets.js";
+import type { BuildOptions, TemplateName } from "./lib/buildHtml.js";
+import { loadConfig } from "./lib/loadConfig.js";
 
 async function readContent(path: string) {
   const raw = await readFile(path, "utf8");
@@ -39,16 +42,44 @@ program
   .description("Renderiza o HTML do conteúdo (sem imagem)")
   .requiredOption("--content <file>", "Arquivo JSON com PostContent ou CarouselContent")
   .requiredOption("--out <path>", "Arquivo .html (post) ou diretório (carrossel)")
-  .action(async (opts: { content: string; out: string }) => {
+  .option("--template <name>", "Template: basic|minimal|bold|editorial|gradient")
+  .option("--logo <path>", "Caminho da logo (override do config)")
+  .option("--no-logo", "Desativa logo mesmo que config.logoPath esteja definido")
+  .option("--bg <path>", "Caminho da imagem de fundo (editorial)")
+  .action(async (opts: {
+    content: string;
+    out: string;
+    template?: string;
+    logo?: string | boolean;
+    bg?: string;
+  }) => {
     const content = await readContent(resolve(opts.content));
+    const config = await loadConfig();
+
+    const logoPath =
+      opts.logo === false
+        ? undefined
+        : typeof opts.logo === "string"
+          ? opts.logo
+          : config?.logoPath;
+    const bgPath = opts.bg ?? config?.backgroundImagePath;
+    const assets = await resolveAssets({ logoPath, bgPath });
+
+    const buildOpts: BuildOptions = {
+      template: (opts.template ?? config?.template ?? "basic") as TemplateName,
+      customCss: config?.customCss ?? "",
+      instagramHandle: config?.instagramHandle ?? "",
+      ...assets,
+    };
+
     if (content.type === "post") {
-      const html = await buildPostHtml(content);
+      const html = await buildPostHtml(content, buildOpts);
       const outPath = resolve(opts.out);
       await ensureDir(dirname(outPath));
       await writeFile(outPath, html, "utf8");
       console.log(`HTML escrito em ${outPath}`);
     } else {
-      const htmls = await buildCarouselHtml(content);
+      const htmls = await buildCarouselHtml(content, buildOpts);
       const outDir = resolve(opts.out);
       await ensureDir(outDir);
       for (let i = 0; i < htmls.length; i++) {
@@ -65,18 +96,46 @@ program
   .description("Renderiza PNG (e arquivos auxiliares) do conteúdo")
   .requiredOption("--content <file>", "Arquivo JSON com PostContent ou CarouselContent")
   .requiredOption("--out <dir>", "Diretório de saída")
-  .action(async (opts: { content: string; out: string }) => {
+  .option("--template <name>", "Template: basic|minimal|bold|editorial|gradient")
+  .option("--logo <path>", "Caminho da logo (override do config)")
+  .option("--no-logo", "Desativa logo mesmo que config.logoPath esteja definido")
+  .option("--bg <path>", "Caminho da imagem de fundo (editorial)")
+  .action(async (opts: {
+    content: string;
+    out: string;
+    template?: string;
+    logo?: string | boolean;
+    bg?: string;
+  }) => {
     const content = await readContent(resolve(opts.content));
     const outDir = resolve(opts.out);
+    const config = await loadConfig();
+
+    const logoPath =
+      opts.logo === false
+        ? undefined
+        : typeof opts.logo === "string"
+          ? opts.logo
+          : config?.logoPath;
+    const bgPath = opts.bg ?? config?.backgroundImagePath;
+    const assets = await resolveAssets({ logoPath, bgPath });
+
+    const buildOpts: BuildOptions = {
+      template: (opts.template ?? config?.template ?? "basic") as TemplateName,
+      customCss: config?.customCss ?? "",
+      instagramHandle: config?.instagramHandle ?? "",
+      ...assets,
+    };
+
     try {
       if (content.type === "post") {
-        const result = await exportPost(content, outDir);
+        const result = await exportPost(content, outDir, buildOpts);
         console.log("Post gerado:");
         console.log(`  PNG:  ${result.png}`);
         console.log(`  HTML: ${result.html}`);
         console.log(`  JSON: ${result.json}`);
       } else {
-        const result = await exportCarousel(content, outDir);
+        const result = await exportCarousel(content, outDir, buildOpts);
         console.log(`Carrossel com ${result.slides.length} slide(s):`);
         for (const slide of result.slides) {
           console.log(`  ${slide.png}`);
@@ -161,6 +220,16 @@ program
     const voiceNotes = await ask(rl, "Tom de voz / observações (ex: linguagem informal, segunda pessoa)", existing.voiceNotes ?? "");
     const instagramHandle = await ask(rl, "Instagram handle (ex: @suamarca)", existing.instagramHandle ?? "");
 
+    const templateChoices = ["basic", "minimal", "bold", "editorial", "gradient"];
+    let template = await ask(rl, "Template padrão (basic/minimal/bold/editorial/gradient)", existing.template ?? "basic");
+    while (!templateChoices.includes(template)) {
+      console.log("  Template inválido. Opções: " + templateChoices.join(", "));
+      template = await ask(rl, "Template padrão", "basic");
+    }
+    const logoPath = await ask(rl, "Caminho da logo (ex: ./assets/logo.png)", existing.logoPath ?? "");
+    const backgroundImagePath = await ask(rl, "Imagem de fundo editorial (ex: ./assets/bg.jpg)", existing.backgroundImagePath ?? "");
+    const customCss = await ask(rl, "CSS customizado extra (vazio = nenhum)", existing.customCss ?? "");
+
     rl.close();
 
     const config = BrandConfigSchema.parse({
@@ -174,6 +243,10 @@ program
       audience,
       voiceNotes,
       instagramHandle,
+      template,
+      logoPath: logoPath || undefined,
+      backgroundImagePath: backgroundImagePath || undefined,
+      customCss,
     });
 
     await writeFile(outPath, JSON.stringify(config, null, 2), "utf8");

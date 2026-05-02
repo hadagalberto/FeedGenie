@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1080px; height: 1080px;
+  background: {{theme.primaryColor}};
+  font-family: {{{theme.fontFamily}}};
+  display: flex;
+  flex-direction: column;
+  padding: 80px 72px;
+  position: relative;
+  overflow: hidden;
+}
+.hook {
+  font-size: 96px;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 40px;
+}
+.body {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: {{theme.accentColor}};
+  margin-bottom: 36px;
+  white-space: pre-line;
+}
+.cta {
+  display: inline-block;
+  background: {{theme.accentColor}};
+  color: {{theme.primaryColor}};
+  font-size: 17px;
+  font-weight: 800;
+  padding: 18px 40px;
+  border-radius: 100px;
+  margin-bottom: 64px;
+}
+.logo-block {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.logo {
+  height: 24px; width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+.footer {
+  position: absolute;
+  bottom: 40px; left: 72px; right: 72px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #ffffff;
+  opacity: 0.2;
+}
+{{{customCss}}}
+</style>
+</head>
+<body>
+<div class="hook">{{hook}}</div>
+<div class="body">{{body}}</div>
+<div class="cta">{{cta}}</div>
+{{> logo}}
+{{> footer}}
+</body>
+</html>

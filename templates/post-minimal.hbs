@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1080px; height: 1080px;
+  background: #ffffff;
+  font-family: {{{theme.fontFamily}}};
+  color: {{theme.primaryColor}};
+  display: flex;
+  flex-direction: column;
+  padding: 80px 72px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.top-line {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: {{theme.accentColor}};
+}
+.logo-block { margin-bottom: 32px; }
+.logo { height: 32px; width: auto; object-fit: contain; }
+.niche {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: {{theme.accentColor}};
+  margin-bottom: 32px;
+}
+.hook {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.body {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.75;
+  opacity: 0.72;
+  margin-bottom: 36px;
+  white-space: pre-line;
+}
+.cta {
+  font-size: 15px;
+  font-weight: 700;
+  color: {{theme.accentColor}};
+  padding-top: 24px;
+  border-top: 1px solid {{theme.primaryColor}}22;
+}
+.footer {
+  position: absolute;
+  bottom: 40px; left: 72px; right: 72px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.3;
+}
+{{{customCss}}}
+</style>
+</head>
+<body>
+<div class="top-line"></div>
+{{> logo}}
+<div class="niche">{{theme.niche}}</div>
+<div class="hook">{{hook}}</div>
+<div class="body">{{body}}</div>
+<div class="cta">{{cta}}</div>
+{{> footer}}
+</body>
+</html>

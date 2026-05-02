@@ -83,5 +83,9 @@ export const BrandConfigSchema = z.object({
   voiceNotes: z.string().default(""),
   audience: z.string().default(""),
   instagramHandle: z.string().default(""),
+  template: z.enum(["basic", "minimal", "bold", "editorial", "gradient"]).default("basic"),
+  logoPath: z.string().min(1).optional(),
+  backgroundImagePath: z.string().min(1).optional(),
+  customCss: z.string().max(10_000).default(""),
 });
 export type BrandConfig = z.infer<typeof BrandConfigSchema>;
