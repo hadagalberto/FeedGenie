@@ -6,6 +6,19 @@ import type { PostContent, CarouselContent, Slide, Theme } from "./schemas.js";
 
 Handlebars.registerHelper("eq", (a: unknown, b: unknown) => a === b);
 
+// Quebra um corpo de texto em linhas estruturadas para o template "brand":
+// linhas iniciadas por "- " viram itens de checklist; as demais, paragrafos.
+Handlebars.registerHelper("lines", (value: unknown) =>
+  String(value ?? "")
+    .split("\n")
+    .map((raw) => {
+      const text = raw.trim();
+      const bullet = text.startsWith("- ");
+      return { bullet, text: bullet ? text.slice(2).trim() : text };
+    })
+    .filter((l) => l.text.length > 0),
+);
+
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = resolve(here, "..", "..", "templates");
 
@@ -38,7 +51,7 @@ async function ensurePartials(): Promise<void> {
   partialsRegistered = true;
 }
 
-export type TemplateName = "basic" | "minimal" | "bold" | "editorial" | "gradient";
+export type TemplateName = "basic" | "minimal" | "bold" | "editorial" | "gradient" | "brand";
 
 export interface BuildOptions {
   template?: TemplateName;
@@ -46,6 +59,8 @@ export interface BuildOptions {
   bgDataUrl?: string;
   customCss?: string;
   instagramHandle?: string;
+  brandName?: string;
+  slideHeight?: number;
 }
 
 function postTemplateName(t: TemplateName): string {
@@ -75,6 +90,7 @@ export async function buildPostHtml(
     bgDataUrl: opts.bgDataUrl,
     customCss: opts.customCss ?? "",
     instagramHandle: opts.instagramHandle ?? "",
+    brandName: opts.brandName ?? "",
   });
 }
 
@@ -95,6 +111,8 @@ export async function buildCarouselSlideHtml(
     bgDataUrl: opts.bgDataUrl,
     customCss: opts.customCss ?? "",
     instagramHandle: opts.instagramHandle ?? "",
+    brandName: opts.brandName ?? "",
+    slideHeight: opts.slideHeight ?? 1350,
   });
 }
 

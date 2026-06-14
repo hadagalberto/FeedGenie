@@ -8,6 +8,7 @@ import {
   PostContentSchema,
   CarouselContentSchema,
   BrandConfigSchema,
+  CAROUSEL_VIEWPORT,
   type BrandConfig,
 } from "./lib/schemas.js";
 import {
@@ -55,6 +56,7 @@ program
   }) => {
     const content = await readContent(resolve(opts.content));
     const config = await loadConfig();
+    const carouselViewport = config?.format === "square" ? { width: 1080, height: 1080 } : CAROUSEL_VIEWPORT;
 
     const logoPath =
       opts.logo === false
@@ -69,6 +71,8 @@ program
       template: (opts.template ?? config?.template ?? "basic") as TemplateName,
       customCss: config?.customCss ?? "",
       instagramHandle: config?.instagramHandle ?? "",
+      brandName: config?.brandName ?? "",
+      slideHeight: carouselViewport.height,
       ...assets,
     };
 
@@ -110,6 +114,7 @@ program
     const content = await readContent(resolve(opts.content));
     const outDir = resolve(opts.out);
     const config = await loadConfig();
+    const carouselViewport = config?.format === "square" ? { width: 1080, height: 1080 } : CAROUSEL_VIEWPORT;
 
     const logoPath =
       opts.logo === false
@@ -124,6 +129,8 @@ program
       template: (opts.template ?? config?.template ?? "basic") as TemplateName,
       customCss: config?.customCss ?? "",
       instagramHandle: config?.instagramHandle ?? "",
+      brandName: config?.brandName ?? "",
+      slideHeight: carouselViewport.height,
       ...assets,
     };
 
@@ -135,7 +142,7 @@ program
         console.log(`  HTML: ${result.html}`);
         console.log(`  JSON: ${result.json}`);
       } else {
-        const result = await exportCarousel(content, outDir, buildOpts);
+        const result = await exportCarousel(content, outDir, buildOpts, carouselViewport);
         console.log(`Carrossel com ${result.slides.length} slide(s):`);
         for (const slide of result.slides) {
           console.log(`  ${slide.png}`);
@@ -220,11 +227,17 @@ program
     const voiceNotes = await ask(rl, "Tom de voz / observações (ex: linguagem informal, segunda pessoa)", existing.voiceNotes ?? "");
     const instagramHandle = await ask(rl, "Instagram handle (ex: @suamarca)", existing.instagramHandle ?? "");
 
-    const templateChoices = ["basic", "minimal", "bold", "editorial", "gradient"];
-    let template = await ask(rl, "Template padrão (basic/minimal/bold/editorial/gradient)", existing.template ?? "basic");
+    const templateChoices = ["basic", "minimal", "bold", "editorial", "gradient", "brand"];
+    let template = await ask(rl, "Template padrão (basic/minimal/bold/editorial/gradient/brand)", existing.template ?? "basic");
     while (!templateChoices.includes(template)) {
       console.log("  Template inválido. Opções: " + templateChoices.join(", "));
       template = await ask(rl, "Template padrão", "basic");
+    }
+    const formatChoices = ["portrait", "square"];
+    let format = await ask(rl, "Formato (portrait=1080x1350 / square=1080x1080)", existing.format ?? "portrait");
+    while (!formatChoices.includes(format)) {
+      console.log("  Formato inválido. Opções: portrait, square");
+      format = await ask(rl, "Formato", "portrait");
     }
     const logoPath = await ask(rl, "Caminho da logo (ex: ./assets/logo.png)", existing.logoPath ?? "");
     const backgroundImagePath = await ask(rl, "Imagem de fundo editorial (ex: ./assets/bg.jpg)", existing.backgroundImagePath ?? "");
@@ -244,6 +257,7 @@ program
       voiceNotes,
       instagramHandle,
       template,
+      format,
       logoPath: logoPath || undefined,
       backgroundImagePath: backgroundImagePath || undefined,
       customCss,

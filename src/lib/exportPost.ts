@@ -5,6 +5,7 @@ import {
   CAROUSEL_VIEWPORT,
   type PostContent,
   type CarouselContent,
+  type Viewport,
 } from "./schemas.js";
 import { buildPostHtml, buildCarouselHtml, type BuildOptions } from "./buildHtml.js";
 import { renderPng } from "./renderPng.js";
@@ -48,6 +49,7 @@ export async function exportCarousel(
   content: CarouselContent,
   outDir: string,
   opts: BuildOptions = {},
+  viewport: Viewport = CAROUSEL_VIEWPORT,
 ): Promise<CarouselExport> {
   await ensureDir(outDir);
   const htmls = await buildCarouselHtml(content, opts);
@@ -55,7 +57,7 @@ export async function exportCarousel(
 
   for (let i = 0; i < htmls.length; i++) {
     const html = htmls[i]!;
-    const png = await renderPng(html, CAROUSEL_VIEWPORT);
+    const png = await renderPng(html, viewport);
     const num = String(i + 1).padStart(2, "0");
     const pngPath = resolve(outDir, `slide-${num}.png`);
     const htmlPath = resolve(outDir, `slide-${num}.html`);
