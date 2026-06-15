@@ -1,7 +1,7 @@
 // Gerador procedural e DETERMINISTICO do fundo decorativo (string SVG).
-// Combina silhueta de base (10) x altura x gradiente (3) x motivo de destaque (12)
-// x posicao (3) x parametros -> milhares de combinacoes on-brand. Mesma seed (tema)
-// -> mesmo fundo (estavel em re-renders); temas diferentes -> fundos diferentes.
+// Combina silhueta de rodape (10, perto da base) x gradiente (3) x motivo de
+// destaque (12) x posicao (3) x parametros -> milhares de combinacoes on-brand.
+// Mesma seed (tema) -> mesmo fundo; temas diferentes -> fundos diferentes.
 
 type R = () => number;
 
@@ -53,40 +53,37 @@ function hexagon(cx: number, cy: number, rad: number, stroke: string, op: number
   return `<polygon points="${pts.trim()}" fill="none" stroke="${stroke}" stroke-width="2" opacity="${op}"/>`;
 }
 
-// Banda inferior: 10 silhuetas bem distintas + altura variavel. Sempre preenche ate o
-// rodape com no minimo ~130px de faixa em toda a largura (footer branco legivel).
+// Banda inferior PERTO DO RODAPE (faixa ~18-30% da altura), 10 silhuetas distintas
+// (so ~3 sao "onda"; o resto e diagonal/arco/zigue-zague/degraus/reta/rampa).
+// O topo da faixa nunca sobe acima de H*0.71, para nao encostar no texto.
 function bottomBand(r: R, W: number, H: number): string {
   const style = rint(r, 0, 9);
-  const lo = H * 0.55;
-  const hi = H - 130;
-  const Y = (f: number): number => Math.max(lo, Math.min(hi, H * f));
+  const base = rf(r, H * 0.8, H * 0.84);
+  const cap = H * 0.71;
+  const up = (d: number): number => Math.max(cap, base - d);
+  const dn = (d: number): number => Math.min(H - 120, base + d);
   let top = "";
   if (style === 0) {
-    const y = Y(0.83);
-    top = `M0,${n(y)} C ${n(W * 0.3)},${n(y - 40)} ${n(W * 0.6)},${n(y + 30)} ${W},${n(y - 20)}`;
+    top = `M0,${n(base)} C ${n(W * 0.3)},${n(up(45))} ${n(W * 0.6)},${n(dn(20))} ${W},${n(up(20))}`;
   } else if (style === 1) {
-    const y = Y(0.62);
-    top = `M0,${n(y)} C ${n(W * 0.28)},${n(y - 70)} ${n(W * 0.62)},${n(y + 60)} ${W},${n(y - 30)}`;
+    top = `M0,${n(dn(25))} L ${W},${n(up(50))}`;
   } else if (style === 2) {
-    top = `M0,${n(Y(0.6))} L ${W},${n(Y(0.84))}`;
+    top = `M0,${n(up(50))} L ${W},${n(dn(25))}`;
   } else if (style === 3) {
-    top = `M0,${n(Y(0.84))} L ${W},${n(Y(0.6))}`;
+    top = `M0,${n(base)} C ${n(W * 0.16)},${n(up(55))} ${n(W * 0.34)},${n(dn(15))} ${n(W * 0.5)},${n(up(30))} C ${n(W * 0.66)},${n(up(55))} ${n(W * 0.84)},${n(dn(15))} ${W},${n(up(20))}`;
   } else if (style === 4) {
-    const y = Y(0.78);
-    top = `M0,${n(y)} C ${n(W * 0.16)},${n(y - 90)} ${n(W * 0.34)},${n(y + 20)} ${n(W * 0.5)},${n(y - 30)} C ${n(W * 0.66)},${n(y - 90)} ${n(W * 0.84)},${n(y + 20)} ${W},${n(y - 20)}`;
+    top = `M0,${n(dn(15))} Q ${n(W * 0.5)},${n(up(65))} ${W},${n(dn(15))}`;
   } else if (style === 5) {
-    const y = Y(0.8);
-    top = `M0,${n(y)} Q ${n(W * 0.5)},${n(Y(0.55))} ${W},${n(y)}`;
+    top = `M0,${n(dn(15))} L ${n(W * 0.2)},${n(up(50))} L ${n(W * 0.4)},${n(dn(15))} L ${n(W * 0.6)},${n(up(50))} L ${n(W * 0.8)},${n(dn(15))} L ${W},${n(up(50))}`;
   } else if (style === 6) {
-    const y = Y(0.8), p = Y(0.62);
-    top = `M0,${n(y)} L ${n(W * 0.2)},${n(p)} L ${n(W * 0.4)},${n(y)} L ${n(W * 0.6)},${n(p)} L ${n(W * 0.8)},${n(y)} L ${W},${n(p)}`;
-  } else if (style === 7) {
-    const a = Y(0.66), b = Y(0.76), c = Y(0.84);
+    const a = up(45), b = base, c = dn(30);
     top = `M0,${n(a)} L ${n(W * 0.34)},${n(a)} L ${n(W * 0.34)},${n(b)} L ${n(W * 0.67)},${n(b)} L ${n(W * 0.67)},${n(c)} L ${W},${n(c)}`;
+  } else if (style === 7) {
+    top = `M0,${n(base)} L ${W},${n(base)}`;
   } else if (style === 8) {
-    top = `M0,${n(Y(0.58))} C ${n(W * 0.4)},${n(Y(0.7))} ${n(W * 0.7)},${n(Y(0.86))} ${W},${n(Y(0.8))}`;
+    top = `M0,${n(up(50))} C ${n(W * 0.4)},${n(base)} ${n(W * 0.7)},${n(dn(20))} ${W},${n(base)}`;
   } else {
-    top = `M0,${n(Y(0.82))} C ${n(W * 0.4)},${n(Y(0.76))} ${n(W * 0.7)},${n(Y(0.78))} ${W},${n(Y(0.74))}`;
+    top = `M0,${n(base)} L ${n(W * 0.55)},${n(base)} C ${n(W * 0.75)},${n(base)} ${n(W * 0.85)},${n(up(55))} ${W},${n(up(55))}`;
   }
   return `<path d="${top} L ${W},${H} L 0,${H} Z" fill="url(#wg)"/>`;
 }
@@ -172,7 +169,6 @@ export function generateDecor(seed: number, primary: string, accent: string, hei
   const W = 1080;
   const H = height;
   const r = mulberry32(seed);
-  // direcao do gradiente (todas terminam escuras o suficiente embaixo p/ o footer)
   const g = rint(r, 0, 2);
   const gattr = g === 0
     ? 'x1="0" y1="0" x2="1" y2="1"'
