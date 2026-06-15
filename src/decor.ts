@@ -1,7 +1,7 @@
 // Gerador procedural e DETERMINISTICO do fundo decorativo (string SVG).
-// Combina silhueta de base (6) x motivo de destaque (12) x posicao (3) x parametros
-// -> centenas de combinacoes on-brand. Mesma seed (tema) -> mesmo fundo (estavel em
-// re-renders); temas diferentes -> fundos diferentes (perfil variado).
+// Combina silhueta de base (10) x altura x gradiente (3) x motivo de destaque (12)
+// x posicao (3) x parametros -> milhares de combinacoes on-brand. Mesma seed (tema)
+// -> mesmo fundo (estavel em re-renders); temas diferentes -> fundos diferentes.
 
 type R = () => number;
 
@@ -53,49 +53,47 @@ function hexagon(cx: number, cy: number, rad: number, stroke: string, op: number
   return `<polygon points="${pts.trim()}" fill="none" stroke="${stroke}" stroke-width="2" opacity="${op}"/>`;
 }
 
-// Banda inferior (silhueta variada) — sempre preenche ate o rodape e mantem a parte
-// de baixo escura (gradiente) para o texto branco do footer ficar legivel.
-function bottomBand(r: R, W: number, H: number, primary: string): string {
-  const style = rint(r, 0, 5);
-  const baseY = rf(r, H * 0.74, H * 0.82);
+// Banda inferior: 10 silhuetas bem distintas + altura variavel. Sempre preenche ate o
+// rodape com no minimo ~130px de faixa em toda a largura (footer branco legivel).
+function bottomBand(r: R, W: number, H: number): string {
+  const style = rint(r, 0, 9);
+  const lo = H * 0.55;
+  const hi = H - 130;
+  const Y = (f: number): number => Math.max(lo, Math.min(hi, H * f));
   let top = "";
-  let back = "";
   if (style === 0) {
-    const a = rf(r, baseY - 60, baseY - 20);
-    const b = rf(r, baseY + 10, baseY + 50);
-    top = `M0,${n(baseY)} C ${n(W * 0.3)},${n(a)} ${n(W * 0.6)},${n(b)} ${W},${n(baseY - rf(r, 0, 40))}`;
-    back = `M0,${n(baseY + 24)} C ${n(W * 0.35)},${n(a + 30)} ${n(W * 0.6)},${n(b + 30)} ${W},${n(baseY + 10)}`;
+    const y = Y(0.83);
+    top = `M0,${n(y)} C ${n(W * 0.3)},${n(y - 40)} ${n(W * 0.6)},${n(y + 30)} ${W},${n(y - 20)}`;
   } else if (style === 1) {
-    const left = rf(r, baseY - 50, baseY + 40);
-    const right = rf(r, baseY - 50, baseY + 40);
-    top = `M0,${n(left)} L ${W},${n(right)}`;
-    back = `M0,${n(left + 28)} L ${W},${n(right + 28)}`;
+    const y = Y(0.62);
+    top = `M0,${n(y)} C ${n(W * 0.28)},${n(y - 70)} ${n(W * 0.62)},${n(y + 60)} ${W},${n(y - 30)}`;
   } else if (style === 2) {
-    const y = baseY;
-    top = `M0,${n(y)} C ${n(W * 0.16)},${n(y - 70)} ${n(W * 0.33)},${n(y + 30)} ${n(W * 0.5)},${n(y - 20)} C ${n(W * 0.66)},${n(y - 70)} ${n(W * 0.84)},${n(y + 30)} ${W},${n(y - 10)}`;
-    back = `M0,${n(y + 26)} C ${n(W * 0.16)},${n(y - 40)} ${n(W * 0.33)},${n(y + 56)} ${n(W * 0.5)},${n(y + 6)} C ${n(W * 0.66)},${n(y - 40)} ${n(W * 0.84)},${n(y + 56)} ${W},${n(y + 16)}`;
+    top = `M0,${n(Y(0.6))} L ${W},${n(Y(0.84))}`;
   } else if (style === 3) {
-    const y = baseY + 30;
-    top = `M0,${n(y)} Q ${n(W * 0.5)},${n(baseY - 110)} ${W},${n(y)}`;
-    back = `M0,${n(y + 24)} Q ${n(W * 0.5)},${n(baseY - 80)} ${W},${n(y + 24)}`;
+    top = `M0,${n(Y(0.84))} L ${W},${n(Y(0.6))}`;
   } else if (style === 4) {
-    const y = baseY;
-    top = `M0,${n(y + 20)} C ${n(W * 0.4)},${n(y - 40)} ${n(W * 0.7)},${n(y - 30)} ${W},${n(y - 60)}`;
-    back = `M0,${n(y + 44)} C ${n(W * 0.4)},${n(y - 12)} ${n(W * 0.7)},${n(y - 2)} ${W},${n(y - 32)}`;
+    const y = Y(0.78);
+    top = `M0,${n(y)} C ${n(W * 0.16)},${n(y - 90)} ${n(W * 0.34)},${n(y + 20)} ${n(W * 0.5)},${n(y - 30)} C ${n(W * 0.66)},${n(y - 90)} ${n(W * 0.84)},${n(y + 20)} ${W},${n(y - 20)}`;
+  } else if (style === 5) {
+    const y = Y(0.8);
+    top = `M0,${n(y)} Q ${n(W * 0.5)},${n(Y(0.55))} ${W},${n(y)}`;
+  } else if (style === 6) {
+    const y = Y(0.8), p = Y(0.62);
+    top = `M0,${n(y)} L ${n(W * 0.2)},${n(p)} L ${n(W * 0.4)},${n(y)} L ${n(W * 0.6)},${n(p)} L ${n(W * 0.8)},${n(y)} L ${W},${n(p)}`;
+  } else if (style === 7) {
+    const a = Y(0.66), b = Y(0.76), c = Y(0.84);
+    top = `M0,${n(a)} L ${n(W * 0.34)},${n(a)} L ${n(W * 0.34)},${n(b)} L ${n(W * 0.67)},${n(b)} L ${n(W * 0.67)},${n(c)} L ${W},${n(c)}`;
+  } else if (style === 8) {
+    top = `M0,${n(Y(0.58))} C ${n(W * 0.4)},${n(Y(0.7))} ${n(W * 0.7)},${n(Y(0.86))} ${W},${n(Y(0.8))}`;
   } else {
-    const y = baseY + 50;
-    top = `M0,${n(y)} C ${n(W * 0.3)},${n(y - 30)} ${n(W * 0.6)},${n(y + 20)} ${W},${n(y - 10)}`;
-    back = `M0,${n(y + 22)} C ${n(W * 0.3)},${n(y - 8)} ${n(W * 0.6)},${n(y + 42)} ${W},${n(y + 12)}`;
+    top = `M0,${n(Y(0.82))} C ${n(W * 0.4)},${n(Y(0.76))} ${n(W * 0.7)},${n(Y(0.78))} ${W},${n(Y(0.74))}`;
   }
-  return (
-    `<path d="${back} L ${W},${H} L 0,${H} Z" fill="${primary}" opacity="0.28"/>` +
-    `<path d="${top} L ${W},${H} L 0,${H} Z" fill="url(#wg)"/>`
-  );
+  return `<path d="${top} L ${W},${H} L 0,${H} Z" fill="url(#wg)"/>`;
 }
 
 // Motivo decorativo: posicao (canto direito / esquerdo / espalhado) x 12 familias.
 function accentMotif(r: R, W: number, H: number, accent: string): string {
-  const anchor = rint(r, 0, 2); // 0=dir, 1=esq, 2=espalhado
+  const anchor = rint(r, 0, 2);
   const yLo = 46;
   const yHi = H * 0.34;
   let xLo: number;
@@ -174,11 +172,18 @@ export function generateDecor(seed: number, primary: string, accent: string, hei
   const W = 1080;
   const H = height;
   const r = mulberry32(seed);
+  // direcao do gradiente (todas terminam escuras o suficiente embaixo p/ o footer)
+  const g = rint(r, 0, 2);
+  const gattr = g === 0
+    ? 'x1="0" y1="0" x2="1" y2="1"'
+    : g === 1
+      ? 'x1="1" y1="0" x2="0" y2="1"'
+      : 'x1="0" y1="0" x2="0" y2="1"';
   const accentSvg = accentMotif(r, W, H, accent);
-  const bottomSvg = bottomBand(r, W, H, primary);
+  const bottomSvg = bottomBand(r, W, H);
   return (
     `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;z-index:0">` +
-    `<defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${primary}"/></linearGradient></defs>` +
+    `<defs><linearGradient id="wg" ${gattr}><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${primary}"/></linearGradient></defs>` +
     accentSvg +
     bottomSvg +
     `</svg>`
