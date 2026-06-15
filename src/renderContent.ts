@@ -22,6 +22,19 @@ export interface RenderResult {
   hashtags: string[];
 }
 
+// Quantidade de estilos de onda no template carousel-brand.hbs.
+const WAVE_VARIANTS = 5;
+
+// Escolhe um estilo de onda de forma DETERMINISTICA a partir do conteudo:
+// mesmo tema -> mesma onda (estavel em re-renders); temas diferentes -> ondas
+// diferentes (perfil variado). Sem aleatoriedade (reproduzivel).
+function pickVariant(seed: string | undefined): number {
+  const s = String(seed ?? "");
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % WAVE_VARIANTS;
+}
+
 export async function renderContent(body: unknown): Promise<RenderResult> {
   const config = await loadConfig();
   if (!config) {
@@ -62,12 +75,14 @@ export async function renderContent(body: unknown): Promise<RenderResult> {
 
   if (raw.type === "post") {
     const parsed = PostContentSchema.parse(content);
+    buildOpts.variant = pickVariant(parsed.hook || parsed.caption);
     const html = await buildPostHtml(parsed, buildOpts);
     const png = await renderPng(html, POST_VIEWPORT);
     return { count: 1, images: [png.toString("base64")], caption: parsed.caption, hashtags: parsed.hashtags };
   }
 
   const parsed = CarouselContentSchema.parse(content);
+  buildOpts.variant = pickVariant((parsed.slides[0] && parsed.slides[0].title) || parsed.caption);
   const htmls = await buildCarouselHtml(parsed, buildOpts);
   const images: string[] = [];
   for (const html of htmls) {

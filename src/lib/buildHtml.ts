@@ -61,6 +61,7 @@ export interface BuildOptions {
   instagramHandle?: string;
   brandName?: string;
   slideHeight?: number;
+  variant?: number;
 }
 
 function postTemplateName(t: TemplateName): string {
@@ -91,6 +92,7 @@ export async function buildPostHtml(
     customCss: opts.customCss ?? "",
     instagramHandle: opts.instagramHandle ?? "",
     brandName: opts.brandName ?? "",
+    variant: opts.variant ?? 0,
   });
 }
 
@@ -113,6 +115,7 @@ export async function buildCarouselSlideHtml(
     instagramHandle: opts.instagramHandle ?? "",
     brandName: opts.brandName ?? "",
     slideHeight: opts.slideHeight ?? 1350,
+    variant: opts.variant ?? 0,
   });
 }
 

@@ -76,8 +76,22 @@ body {
         <stop offset="1" stop-color="{{theme.primaryColor}}"/>
       </linearGradient>
     </defs>
-    <path d="M0,150 C300,60 540,200 1080,90 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
-    <path d="M0,120 C260,30 470,165 1080,60 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{#if (eq variant 1)}}
+      <path d="M0,90 C300,200 540,60 1080,150 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
+      <path d="M0,60 C260,170 470,30 1080,120 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{else}}{{#if (eq variant 2)}}
+      <path d="M0,150 C200,50 360,210 540,130 C720,50 880,210 1080,120 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
+      <path d="M0,120 C200,25 360,185 540,100 C720,25 880,185 1080,90 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{else}}{{#if (eq variant 3)}}
+      <path d="M0,235 C400,185 760,70 1080,40 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
+      <path d="M0,265 C400,215 760,105 1080,72 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{else}}{{#if (eq variant 4)}}
+      <path d="M0,250 C300,205 540,275 1080,220 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
+      <path d="M0,278 C300,233 540,300 1080,250 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{else}}
+      <path d="M0,150 C300,60 540,200 1080,90 L1080,380 L0,380 Z" fill="{{theme.primaryColor}}" opacity="0.30"/>
+      <path d="M0,120 C260,30 470,165 1080,60 L1080,380 L0,380 Z" fill="url(#wg)"/>
+    {{/if}}{{/if}}{{/if}}{{/if}}
   </svg>
 
   <div class="content">
