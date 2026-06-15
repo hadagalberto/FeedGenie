@@ -1,11 +1,10 @@
 // Gerador procedural e DETERMINISTICO do fundo decorativo (string SVG).
-// Combina silhueta de base (rodape) x motivo de destaque x parametros -> centenas
-// de combinacoes on-brand. Mesma seed (tema) -> mesmo fundo (estavel em re-renders);
-// temas diferentes -> fundos diferentes (perfil variado).
+// Combina silhueta de base (6) x motivo de destaque (12) x posicao (3) x parametros
+// -> centenas de combinacoes on-brand. Mesma seed (tema) -> mesmo fundo (estavel em
+// re-renders); temas diferentes -> fundos diferentes (perfil variado).
 
 type R = () => number;
 
-// PRNG seedavel (mulberry32) — deterministico, sem Math.random.
 function mulberry32(seed: number): R {
   let a = seed >>> 0;
   return () => {
@@ -16,7 +15,6 @@ function mulberry32(seed: number): R {
   };
 }
 
-// hash de string -> uint32 (FNV-1a) para semear o gerador a partir do tema.
 export function seedFrom(s: string): number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < s.length; i++) {
@@ -44,6 +42,15 @@ function star(cx: number, cy: number, rad: number, fill: string, op: number): st
     pts += `${n(cx + rr * Math.cos(ang))},${n(cy + rr * Math.sin(ang))} `;
   }
   return `<polygon points="${pts.trim()}" fill="${fill}" opacity="${op}"/>`;
+}
+
+function hexagon(cx: number, cy: number, rad: number, stroke: string, op: number): string {
+  let pts = "";
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 6;
+    pts += `${n(cx + rad * Math.cos(a))},${n(cy + rad * Math.sin(a))} `;
+  }
+  return `<polygon points="${pts.trim()}" fill="none" stroke="${stroke}" stroke-width="2" opacity="${op}"/>`;
 }
 
 // Banda inferior (silhueta variada) — sempre preenche ate o rodape e mantem a parte
@@ -86,71 +93,78 @@ function bottomBand(r: R, W: number, H: number, primary: string): string {
   );
 }
 
-// Motivo decorativo (area superior/direita, baixa opacidade) — nao atrapalha o texto.
+// Motivo decorativo: posicao (canto direito / esquerdo / espalhado) x 12 familias.
 function accentMotif(r: R, W: number, H: number, accent: string): string {
-  const style = rint(r, 0, 7);
+  const anchor = rint(r, 0, 2); // 0=dir, 1=esq, 2=espalhado
+  const yLo = 46;
+  const yHi = H * 0.34;
+  let xLo: number;
+  let xHi: number;
+  let cx: number;
+  const cy = rf(r, -42, 38);
+  if (anchor === 0) {
+    xLo = W * 0.5; xHi = W - 46; cx = W + rf(r, -30, 40);
+  } else if (anchor === 1) {
+    xLo = 50; xHi = W * 0.5; cx = rf(r, -40, 30);
+  } else {
+    xLo = 70; xHi = W - 50; cx = r() < 0.5 ? W + rf(r, -20, 40) : rf(r, -40, 20);
+  }
+  const X = () => rf(r, xLo, xHi);
+  const Y = () => rf(r, yLo, yHi);
   const op = 0.13;
-  const yMax = H * 0.36;
+  const fam = rint(r, 0, 11);
   const out: string[] = [];
-  if (style === 0) {
-    const cx = W + rf(r, -40, 40);
-    const cy = rf(r, -40, 40);
-    const rings = rint(r, 2, 4);
-    for (let i = 0; i < rings; i++) {
-      out.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(140 + i * 70)}" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}"/>`);
+
+  if (fam === 0) {
+    for (let i = 0; i < rint(r, 2, 4); i++) {
+      out.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(130 + i * 68)}" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}"/>`);
     }
-  } else if (style === 1) {
-    const cols = rint(r, 4, 6);
-    const rows = rint(r, 2, 3);
-    const gap = rf(r, 46, 64);
-    const x0 = rf(r, W * 0.55, W * 0.62);
-    const y0 = rf(r, 70, 110);
-    const rad = rf(r, 4, 7);
+  } else if (fam === 1) {
+    const cols = rint(r, 4, 6), rows = rint(r, 2, 3), gap = rf(r, 46, 62);
+    const x0 = anchor === 1 ? rf(r, 60, 100) : xLo + rf(r, 0, 40);
+    const y0 = rf(r, 64, 100), rad = rf(r, 4, 7);
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       out.push(`<circle cx="${n(x0 + i * gap)}" cy="${n(y0 + j * gap)}" r="${n(rad)}" fill="${accent}" opacity="${op + 0.04}"/>`);
     }
-  } else if (style === 2) {
-    const k = rint(r, 5, 9);
-    for (let i = 0; i < k; i++) {
-      const s = rf(r, 18, 40);
-      const x = rf(r, W * 0.5, W - 50);
-      const y = rf(r, 50, yMax);
-      const rot = rf(r, 0, 45);
+  } else if (fam === 2) {
+    for (let i = 0; i < rint(r, 5, 9); i++) {
+      const s = rf(r, 18, 40), x = X(), y = Y(), rot = rf(r, 0, 45);
       out.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(s)}" height="${n(s)}" rx="4" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}" transform="rotate(${n(rot)} ${n(x + s / 2)} ${n(y + s / 2)})"/>`);
     }
-  } else if (style === 3) {
-    const k = rint(r, 4, 7);
-    for (let i = 0; i < k; i++) {
-      out.push(star(rf(r, W * 0.5, W - 50), rf(r, 50, yMax), rf(r, 12, 22), accent, op + 0.05));
-    }
-  } else if (style === 4) {
-    const k = rint(r, 4, 8);
-    for (let i = 0; i < k; i++) {
-      const x = rf(r, W * 0.5, W - 50);
-      const y = rf(r, 50, yMax);
-      const s = rf(r, 16, 32);
-      const rot = rf(r, 0, 360);
+  } else if (fam === 3) {
+    for (let i = 0; i < rint(r, 4, 7); i++) out.push(star(X(), Y(), rf(r, 12, 22), accent, op + 0.05));
+  } else if (fam === 4) {
+    for (let i = 0; i < rint(r, 4, 8); i++) {
+      const x = X(), y = Y(), s = rf(r, 16, 32), rot = rf(r, 0, 360);
       out.push(`<path d="M0,${n(-s)} L ${n(s * 0.87)},${n(s * 0.5)} L ${n(-s * 0.87)},${n(s * 0.5)} Z" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)})"/>`);
     }
-  } else if (style === 5) {
-    const k = rint(r, 5, 9);
-    for (let i = 0; i < k; i++) {
-      const x = rf(r, W * 0.5, W - 50);
-      const y = rf(r, 50, yMax);
-      const s = rf(r, 8, 16);
+  } else if (fam === 5) {
+    for (let i = 0; i < rint(r, 5, 9); i++) {
+      const x = X(), y = Y(), s = rf(r, 8, 16);
       out.push(`<path d="M${n(x - s)},${n(y)} h${n(2 * s)} M${n(x)},${n(y - s)} v${n(2 * s)}" stroke="${accent}" stroke-width="3" opacity="${op + 0.03}" stroke-linecap="round"/>`);
     }
-  } else if (style === 6) {
-    const cx = W + rf(r, -20, 60);
-    const cy = rf(r, -60, 40);
+  } else if (fam === 6) {
     out.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(rf(r, 200, 320))}" fill="${accent}" opacity="0.06"/>`);
-  } else {
-    const k = rint(r, 4, 7);
-    for (let i = 0; i < k; i++) {
-      const x = rf(r, W * 0.55, W - 40);
-      const len = rf(r, 60, 140);
-      const y = rf(r, 60, yMax);
+  } else if (fam === 7) {
+    for (let i = 0; i < rint(r, 4, 7); i++) {
+      const x = X(), len = rf(r, 60, 140), y = Y();
       out.push(`<line x1="${n(x)}" y1="${n(y)}" x2="${n(x + len * 0.7)}" y2="${n(y - len)}" stroke="${accent}" stroke-width="2.5" opacity="${op}"/>`);
+    }
+  } else if (fam === 8) {
+    for (let i = 0; i < rint(r, 4, 7); i++) out.push(hexagon(X(), Y(), rf(r, 16, 30), accent, op));
+  } else if (fam === 9) {
+    for (let i = 0; i < rint(r, 3, 5); i++) {
+      const rad = 120 + i * 60;
+      out.push(`<path d="M ${n(cx - rad)},${n(cy)} A ${n(rad)} ${n(rad)} 0 0 1 ${n(cx)},${n(cy + rad)}" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}"/>`);
+    }
+  } else if (fam === 10) {
+    for (let i = 0; i < rint(r, 5, 9); i++) {
+      out.push(`<circle cx="${n(X())}" cy="${n(Y())}" r="${n(rf(r, 8, 30))}" fill="none" stroke="${accent}" stroke-width="2" opacity="${op}"/>`);
+    }
+  } else {
+    for (let i = 0; i < rint(r, 4, 7); i++) {
+      const x = X(), y = Y(), s = rf(r, 12, 22), rot = rf(r, -20, 20);
+      out.push(`<path d="M${n(-s)},${n(-s)} L ${n(s)},0 L ${n(-s)},${n(s)}" fill="none" stroke="${accent}" stroke-width="2.5" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)})"/>`);
     }
   }
   return out.join("");
