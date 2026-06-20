@@ -1,0 +1,23 @@
+{
+  "brandName": "Beaver Tech",
+  "niche": "Sistema de gestão para PMEs",
+  "tone": "venda",
+  "primaryColor": "#0E3A52",
+  "accentColor": "#1AA0DA",
+  "fontFamily": "Inter, 'Segoe UI', system-ui, sans-serif",
+  "defaultHashtags": [
+    "sistema",
+    "nfe",
+    "sistemas",
+    "gestao",
+    "pme",
+    "erp"
+  ],
+  "voiceNotes": "segunda pessoa",
+  "audience": "Donos de comércio e PMEs",
+  "instagramHandle": "@beavertech.stn",
+  "template": "brand",
+  "format": "square",
+  "logoPath": "./logo.png",
+  "customCss": ""
+}

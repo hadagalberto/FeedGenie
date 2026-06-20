@@ -30,7 +30,9 @@
     "cli": "tsx src/cli.ts",
     "example:post": "tsx src/cli.ts render --content examples/post-fixture.json --out output",
     "example:carousel": "tsx src/cli.ts render --content examples/carousel-fixture.json --out output/carousel",
-    "setup": "node -e \"const os=require('os'),fs=require('fs'),path=require('path');const src=path.join(__dirname,'skills');const dst=path.join(os.homedir(),'.claude','skills','feedgenie');fs.mkdirSync(dst,{recursive:true});fs.readdirSync(src).filter(f=>f.endsWith('.md')).forEach(f=>{fs.copyFileSync(path.join(src,f),path.join(dst,f));console.log('  OK',f)});console.log('Skills instaladas em',dst);\""
+    "setup": "node -e \"const os=require('os'),fs=require('fs'),path=require('path');const src=path.join(__dirname,'skills');const dst=path.join(os.homedir(),'.claude','skills','feedgenie');fs.mkdirSync(dst,{recursive:true});fs.readdirSync(src).filter(f=>f.endsWith('.md')).forEach(f=>{fs.copyFileSync(path.join(src,f),path.join(dst,f));console.log('  OK',f)});console.log('Skills instaladas em',dst);\"",
+    "serve": "node dist/server.js",
+    "serve:dev": "tsx src/server.ts"
   },
   "dependencies": {
     "commander": "^12.1.0",
